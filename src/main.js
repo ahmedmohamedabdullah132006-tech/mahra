@@ -9,6 +9,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { markContentUpdated } from './updates.js';
 import { randomCaption, captionForIndex } from './captions.js';
+import { VIDEOS } from './videos.js';
 
 // ---------- helpers ----------
 // NOTE: this is the visitor app. It contains NO admin login UI and no admin
@@ -48,7 +49,7 @@ onAuthStateChanged(auth, (user) => {
 const navButtons = [...document.querySelectorAll('.bottom-nav button')];
 // The section currently on screen; 'messages' is the default view on load.
 let currentSection = 'messages';
-const SECTION_VIEWS = ['messages', 'poems', 'photos'];
+const SECTION_VIEWS = ['messages', 'poems', 'photos', 'videos'];
 function showView(name) {
   document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
   const el = $('view-' + name);
@@ -438,6 +439,45 @@ $('photoModal').addEventListener('click', (e) => {
   if (e.target === $('photoModal')) $('photoModal').classList.add('hidden');
 });
 
+// ---------- videos (bundled files, no links, no Firestore) ----------
+// Videos are FILES bundled inside the app (public/videos/), listed in
+// src/videos.js. Ahmed rejected video links entirely (no YouTube, no
+// links), so there is NO add-video form here and NO Firestore `videos`
+// collection: when Ahmed sends a video in chat, the file goes into
+// public/videos/ and one entry is added to videos.js, then the app is
+// pushed. The list starts empty and the gallery handles that gracefully.
+// The section still logs a 'videos' section visit like the other
+// sections (see SECTION_VIEWS above).
+function renderVideos() {
+  const list = $('videosList');
+  const empty = $('videosEmpty');
+  list.innerHTML = '';
+  let shown = 0;
+  VIDEOS.forEach((v) => {
+    const file = (v.file || '').trim();
+    if (!file) return;
+    const item = document.createElement('div');
+    item.className = 'video-item';
+    const video = document.createElement('video');
+    video.className = 'video-player';
+    // BASE_URL is the Vite base ('/mahra/' in production, '/' in dev),
+    // so the bundled file resolves under the deployed site.
+    video.src = import.meta.env.BASE_URL + file;
+    video.controls = true;
+    video.preload = 'metadata';
+    item.appendChild(video);
+    if ((v.title || '').trim()) {
+      const t = document.createElement('h3');
+      t.className = 'video-title';
+      t.textContent = v.title.trim();
+      item.appendChild(t);
+    }
+    list.appendChild(item);
+    shown += 1;
+  });
+  empty.classList.toggle('hidden', shown > 0);
+}
+
 // ---------- visit logging ----------
 // Counting rules (per Ahmed) — the tap itself IS the registration:
 // - NO visit is logged on app load anymore.
@@ -507,7 +547,7 @@ function markUpdateSeen() {
   try { localStorage.setItem(LAST_SEEN_KEY, String(pendingUpdate.ms)); } catch { /* ignore */ }
   pendingUpdate = null;
   $('whatsNewBanner').classList.add('hidden');
-  ['messages', 'poems', 'photos'].forEach((v) => {
+  ['messages', 'poems', 'photos', 'videos'].forEach((v) => {
     const dot = $('dot-' + v);
     if (dot) dot.classList.add('hidden');
   });
@@ -527,7 +567,7 @@ function checkUpdate(data) {
   $('whatsNewLabel').textContent = pendingUpdate.label;
   $('whatsNewBanner').classList.remove('hidden');
   const view = KIND_VIEW[pendingUpdate.kind] || 'messages';
-  ['messages', 'poems', 'photos'].forEach((v) => {
+  ['messages', 'poems', 'photos', 'videos'].forEach((v) => {
     const dot = $('dot-' + v);
     if (dot) dot.classList.toggle('hidden', v !== view);
   });
@@ -659,6 +699,7 @@ resolveReadButton(); // start the admin check for the read-receipt button
 listenDailyMessages();
 listenPoems();
 listenPhotos();
+renderVideos(); // bundled list (src/videos.js) — static, no listener needed
 // No visit is logged here: the welcome-screen tap IS the registration
 // (see dismissWelcome() above), and the default 'messages' section visit
 // is logged when the overlay is dismissed.
