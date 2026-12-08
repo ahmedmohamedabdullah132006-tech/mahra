@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1030" />
-  <meta name="description" content="Mø7rtÿ — مهرة: رسائل يومية هادئة، كتابات، وصور. خلفية مجرّة هادئة ومريحة." />
+  <meta name="description" content="Mø7rtÿ — مهرة: رسائل يومية هادئة، كتابات، صور، وفيديوهات. خلفية مجرّة هادئة ومريحة." />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.png" type="image/png" />
   <title>Mø7rtÿ — مهرة</title>
@@ -78,6 +78,15 @@
           <div id="photosEmpty" class="empty hidden">لسه مفيش صور…<br/>ضيفي أول صورة من زرار «إضافة صورة».</div>
         </div>
       </section>
+      <!-- Videos -->
+      <section class="view" id="view-videos">
+        <div class="card">
+          <h2>الفيديوهات</h2>
+          <p class="muted">فيديوهاتنا الحلوة.</p>
+          <div id="videosList"></div>
+          <div id="videosEmpty" class="empty hidden">لسه مفيش فيديوهات هنا…</div>
+        </div>
+      </section>
     </main>
 
     <footer id="appFooter">صُنع بحب وهدوء — Mø7rtÿ ♡</footer>
@@ -86,6 +95,7 @@
       <button data-view="messages" class="active"><span class="ic">💌</span>الرسائل اليومية<span class="nav-dot hidden" id="dot-messages"></span></button>
       <button data-view="poems"><span class="ic">🪶</span>كتابات أحمد<span class="nav-dot hidden" id="dot-poems"></span></button>
       <button data-view="photos"><span class="ic">🖼️</span>الصور<span class="nav-dot hidden" id="dot-photos"></span></button>
+      <button data-view="videos"><span class="ic">🎬</span>الفيديوهات<span class="nav-dot hidden" id="dot-videos"></span></button>
     </nav>
   </div>
 
