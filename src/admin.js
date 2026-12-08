@@ -3,7 +3,6 @@ import { db, auth, ADMIN_EMAIL } from './firebase.js';
 import { todayMessage } from './messages.js';
 import { markContentUpdated } from './updates.js';
 import { captionForIndex } from './captions.js';
-import { VIDEOS } from './videos.js';
 import {
   collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
   onSnapshot, serverTimestamp, getDocs, query, orderBy, limit,
@@ -42,7 +41,6 @@ function showPanel() {
     loadTodayEditor();
     listenPoems();
     listenPhotos();
-    renderAdminVideos();
     loadVipVisits();
     loadMessageReads();
     loadSectionVisits();
@@ -365,15 +363,14 @@ const SECTION_LABELS = {
   messages: '💌 الرسائل اليومية',
   poems: '🪶 كتابات أحمد',
   photos: '🖼️ الصور',
-  videos: '🎬 الفيديوهات',
 };
-const SECTION_ORDER = ['messages', 'poems', 'photos', 'videos'];
+const SECTION_ORDER = ['messages', 'poems', 'photos'];
 let sectionVisitsUnsub = null;
 function renderSectionVisits(visits) {
   const list = $('sectionVisitsList');
   if (!list) return;
   list.innerHTML = '';
-  const bySection = { messages: [], poems: [], photos: [], videos: [] };
+  const bySection = { messages: [], poems: [], photos: [] };
   visits.forEach((v) => {
     if (SECTION_ORDER.includes(v.section)) bySection[v.section].push(v);
   });
@@ -503,35 +500,4 @@ function listenPhotos() {
   } catch {
     renderAdminPhotos();
   }
-}
-
-// ---------- videos (read-only overview) ----------
-// Videos are BUNDLED files (public/videos/) listed in src/videos.js —
-// there is no Firestore `videos` collection and no add form. This list
-// is read-only: deleting a video happens in the code (remove the file
-// and its entry in videos.js) when Ahmed asks.
-function renderAdminVideos() {
-  const list = $('adminVideosList');
-  const empty = $('adminVideosEmpty');
-  list.innerHTML = '';
-  let shown = 0;
-  VIDEOS.forEach((v) => {
-    const file = (v.file || '').trim();
-    if (!file) return;
-    const div = document.createElement('div');
-    div.className = 'vip-item';
-    const title = document.createElement('div');
-    title.style.fontWeight = '700';
-    title.textContent = (v.title || '').trim() || 'فيديو بدون عنوان';
-    const name = document.createElement('div');
-    name.className = 'muted';
-    name.style.fontSize = '13px';
-    name.dir = 'ltr';
-    name.style.textAlign = 'left';
-    name.textContent = file;
-    div.append(title, name);
-    list.appendChild(div);
-    shown += 1;
-  });
-  empty.classList.toggle('hidden', shown > 0);
 }
