@@ -1,0 +1,139 @@
+* { box-sizing: border-box; }
+:root {
+  --ink: #eef2ff;
+  --muted: #c3c9f2;
+  --card: rgba(20, 24, 68, 0.55);
+  --card-border: rgba(180, 190, 255, 0.22);
+  --accent: #f9a8d4;
+  --accent2: #f472b6;
+  --gold: #f6b8c1;
+  --rose: #fbcfe8;
+  --rose-deep: #db2777;
+  --danger: #fda4af;
+}
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(244, 114, 182, 0.32), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 90% 10%, rgba(168, 85, 247, 0.26), transparent 60%),
+    radial-gradient(ellipse 90% 60% at 50% 110%, rgba(219, 39, 119, 0.22), transparent 60%),
+    linear-gradient(180deg, #070a1d 0%, #120e2e 45%, #221133 75%, #0c0a24 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+/* stars */
+body::before {
+  content: "";
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, #fff, transparent),
+    radial-gradient(1px 1px at 32% 8%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 52% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 72% 6%, #fff, transparent),
+    radial-gradient(1px 1px at 88% 26%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 8% 48%, #fff, transparent),
+    radial-gradient(1px 1px at 24% 62%, #fff, transparent),
+    radial-gradient(1px 1px at 44% 44%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 66% 58%, #fff, transparent),
+    radial-gradient(1px 1px at 84% 46%, #fff, transparent),
+    radial-gradient(1px 1px at 94% 70%, #fff, transparent),
+    radial-gradient(1px 1px at 18% 82%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 40% 78%, #fff, transparent),
+    radial-gradient(1px 1px at 60% 88%, #fff, transparent),
+    radial-gradient(1px 1px at 78% 84%, #fff, transparent),
+    radial-gradient(2px 2px at 5% 30%, #fde68a, transparent),
+    radial-gradient(2px 2px at 95% 12%, #c7d2fe, transparent),
+    radial-gradient(2px 2px at 55% 68%, #f0abfc, transparent);
+  opacity: 0.85;
+}
+#app { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 86px; }
+header { text-align: center; padding: 22px 16px 8px; user-select: none; }
+.app-title { cursor: pointer; }
+.app-title h1 { margin: 0; font-size: 30px; letter-spacing: 0.5px; background: linear-gradient(90deg, #fff1f2, #fbcfe8, #f9a8d4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.app-title .heart { color: #f9a8d4; font-size: 22px; }
+.app-title .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 18px; }
+.app-title .tagline { margin: 6px 0 0; color: #9aa3d8; font-size: 13px; }
+.admin-strip { margin-top: 10px; display: flex; gap: 8px; justify-content: center; }
+main { flex: 1; padding: 12px 16px; }
+.view { display: none; animation: fade 0.25s ease; }
+.view.active { display: block; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.card { background: var(--card); border: 1px solid var(--card-border); border-radius: 20px; padding: 20px; backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+.card h2 { margin: 0 0 6px; font-size: 20px; }
+.muted { color: var(--muted); font-size: 14px; line-height: 1.7; }
+.center { text-align: center; }
+.date-line { color: var(--gold); font-size: 15px; margin: 0 0 10px; }
+.day-line { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+.message-text { font-size: 23px; line-height: 1.9; font-weight: 600; margin: 10px 0; }
+.message-source { color: var(--muted); font-size: 13px; margin-top: 14px; }
+.stars-row { font-size: 18px; letter-spacing: 6px; opacity: 0.9; }
+.btn { display: inline-block; border: none; border-radius: 14px; padding: 12px 18px; font-size: 16px; font-family: inherit; cursor: pointer; background: linear-gradient(135deg, #c2417a, #f472b6); color: #fff; font-weight: 700; }
+.btn.secondary { background: rgba(255,255,255,0.12); border: 1px solid var(--card-border); color: var(--ink); font-weight: 600; }
+.btn.danger { background: rgba(190, 24, 93, 0.55); }
+.btn.small { padding: 8px 12px; font-size: 14px; border-radius: 10px; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn.uploading { opacity: 0.6; pointer-events: none; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+input, textarea { width: 100%; font-family: inherit; font-size: 16px; color: var(--ink); background: rgba(0,0,0,0.3); border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; margin-top: 8px; }
+textarea { min-height: 110px; resize: vertical; line-height: 1.8; }
+label { display: block; font-size: 14px; color: var(--muted); margin-top: 12px; }
+.poem { margin-bottom: 12px; }
+.poem h3 { margin: 0 0 6px; font-size: 18px; color: #fce7f3; }
+.poem p { margin: 0; white-space: pre-wrap; line-height: 2; font-size: 17px; }
+.poem .meta { color: var(--muted); font-size: 12px; margin-top: 8px; }
+.photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.photo-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; border: 1px solid var(--card-border); cursor: pointer; display: block; }
+/* dua under each photo — calm rose caption */
+.photo-item { margin: 0; }
+.photo-caption { color: var(--rose); font-size: 13px; line-height: 1.7; text-align: center; padding: 6px 4px 0; }
+.photo-admin-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+.empty { text-align: center; padding: 26px 10px; color: var(--muted); line-height: 1.8; }
+.bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; display: flex; background: rgba(8, 11, 34, 0.92); border-top: 1px solid var(--card-border); backdrop-filter: blur(10px); z-index: 5; padding-bottom: env(safe-area-inset-bottom); }
+.bottom-nav button { flex: 1; position: relative; background: none; border: none; color: var(--muted); font-family: inherit; font-size: 14px; padding: 12px 4px 14px; cursor: pointer; }
+.bottom-nav button .ic { display: block; font-size: 22px; margin-bottom: 3px; }
+.bottom-nav button.active { color: #fbcfe8; font-weight: 700; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(3, 5, 20, 0.8); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal { background: #141a45; border: 1px solid var(--card-border); border-radius: 20px; padding: 20px; width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; }
+.modal h2 { margin-top: 0; }
+.error { color: #fda4af; font-size: 14px; margin-top: 8px; line-height: 1.6; }
+.success { color: #86efac; font-size: 14px; margin-top: 8px; }
+.hidden { display: none !important; }
+.photo-viewer img { width: 100%; border-radius: 14px; display: block; }
+footer { text-align: center; color: #8b93c9; font-size: 12px; padding: 14px; }
+/* what's new banner, nav dot, VIP list */
+.whats-new { margin: 10px 16px 0; display: flex; gap: 8px; align-items: center; background: linear-gradient(135deg, rgba(244, 114, 182, 0.22), rgba(190, 60, 120, 0.22)); border: 1px solid rgba(249, 168, 212, 0.45); border-radius: 16px; padding: 11px 14px; color: #fce7f3; font-size: 14px; line-height: 1.6; cursor: pointer; }
+.whats-new .close { margin-inline-start: auto; color: var(--muted); font-size: 15px; padding: 2px 6px; }
+.nav-dot { position: absolute; top: 9px; inset-inline-start: calc(50% + 12px); width: 9px; height: 9px; border-radius: 50%; background: #f472b6; box-shadow: 0 0 7px rgba(244, 114, 182, 0.9); }
+.vip-item { padding: 9px 2px; border-bottom: 1px solid var(--card-border); font-size: 14px; line-height: 1.7; }
+.vip-item:last-child { border-bottom: none; }
+/* who-tag on each VIP visit row: rose for Mahra, soft blue for Ahmed */
+.vip-tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; margin-inline-end: 7px; }
+.vip-tag-mahra { background: rgba(249, 168, 212, 0.22); color: #f9a8d4; border: 1px solid rgba(249, 168, 212, 0.45); }
+.vip-tag-ahmed { background: rgba(147, 197, 253, 0.18); color: #93c5fd; border: 1px solid rgba(147, 197, 253, 0.4); }
+/* per-section visits box in VIP: one group per section, calm rose titles */
+.section-visit-group { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--card-border); }
+.section-visit-group:first-child { margin-top: 6px; padding-top: 0; border-top: none; }
+.section-visit-title { margin: 0 0 4px; font-size: 16px; color: #fce7f3; }
+.section-visit-count { color: var(--accent); font-size: 13px; font-weight: 700; }
+/* read receipt button under the daily message */
+.read-btn { width: 100%; background: linear-gradient(135deg, rgba(244, 114, 182, 0.35), rgba(219, 39, 119, 0.35)); border: 1px solid rgba(249, 168, 212, 0.55); }
+.read-done { color: #f9a8d4; font-size: 15px; font-weight: 700; margin: 10px 0 0; }
+/* welcome screen — full-screen overlay shown before the main page */
+.welcome-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; background:
+    radial-gradient(ellipse 90% 60% at 50% 110%, rgba(219, 39, 119, 0.20), transparent 60%),
+    linear-gradient(180deg, rgba(7, 10, 29, 0.78) 0%, rgba(7, 10, 29, 0.48) 38%, rgba(7, 10, 29, 0.45) 55%, rgba(12, 10, 36, 0.82) 100%),
+    url(/welcome-bg.jpg) center 30% / cover no-repeat #070a1d;
+  transition: opacity 0.5s ease; }
+.welcome-overlay.fading { opacity: 0; pointer-events: none; }
+.welcome-inner { max-width: 420px; animation: fade 0.6s ease; }
+.welcome-title { font-size: 34px; line-height: 1.4; margin: 10px 0 8px; background: linear-gradient(90deg, #fff1f2, #fbcfe8, #f9a8d4); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.7)); }
+.welcome-subtitle { color: var(--muted); font-size: 16px; line-height: 1.8; margin: 0 0 28px; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85); }
+.welcome-overlay .stars-row { text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85); }
+.welcome-enter { font-size: 18px; padding: 14px 36px; }
+.welcome-credit { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font-size: 12px; color: var(--muted); opacity: 0.75; user-select: none; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85); }
+/* admin page: stacked cards */
+.admin-card { margin-bottom: 14px; }
+footer a { text-decoration: none; }
