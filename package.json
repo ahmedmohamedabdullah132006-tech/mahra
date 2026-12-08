@@ -1,0 +1,1 @@
+{"dependencies":{"firebase":"^11.1.0"},"description":"Mø7rtÿ — عالم مهرة: رسائل يومية، كتابات، وصور. خلفية مجرّة هادئة.","devDependencies":{"vite":"^6.0.0"},"name":"mahra-world-app","private":true,"scripts":{"build":"vite build","dev":"vite","preview":"vite preview"},"type":"module","version":"1.0.0"}

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1030" />
+  <meta name="description" content="Mø7rtÿ — مهرة: رسائل يومية هادئة، كتابات، وصور. خلفية مجرّة هادئة ومريحة." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.png" type="image/png" />
+  <title>Mø7rtÿ — مهرة</title>
+</head>
+<body>
+  <!-- Welcome screen — shown on every app load, before the main page -->
+  <div id="welcomeOverlay" class="welcome-overlay">
+    <div class="welcome-inner">
+      <div class="stars-row">✦ ♡ ✦</div>
+      <h1 class="welcome-title">نورتي يا مهرتي</h1>
+      <p class="welcome-subtitle">مكانك الهادي مستنيكي ♡</p>
+      <button class="btn welcome-enter" id="welcomeEnterBtn">ادخلي ♡</button>
+    </div>
+    <p class="welcome-credit" id="welcomeCredit">صُنع بحب وهدوء — Mø7rtÿ ♡</p>
+  </div>
+
+  <div id="app">
+    <header>
+      <div class="app-title" id="appTitle" title="Mø7rtÿ">
+        <h1>Mø7rtÿ</h1>
+        <p class="subtitle">مهرة <span class="heart">♡</span></p>
+        <p class="tagline">مكان هادي… رسالة حلوة كل يوم</p>
+      </div>
+    </header>
+
+    <div id="whatsNewBanner" class="whats-new hidden" role="button" tabindex="0">
+      <span>✨</span>
+      <span id="whatsNewLabel">فيه حاجة جديدة</span>
+      <span class="close" id="whatsNewClose" title="إغلاق">✕</span>
+    </div>
+
+    <main>
+      <!-- Daily messages (default) -->
+      <section class="view active" id="view-messages">
+        <div class="card center">
+          <div class="stars-row">✦ ♡ ✦</div>
+          <h2>رسالة اليوم</h2>
+          <p class="date-line" id="todayDate">…</p>
+          <p class="day-line" id="dayNumber">…</p>
+          <p class="message-text" id="todayMessage">جاري تحميل رسالة اليوم…</p>
+          <p class="message-source" id="messageSource"></p>
+          <div id="readReceiptArea" style="margin-top:16px">
+            <button class="btn read-btn hidden" id="markReadBtn">✓ سجّلي قراءة الرسالة</button>
+            <button class="btn read-btn hidden" id="markReadAhmedBtn">✓ سجّل قراءتي</button>
+            <p class="read-done hidden" id="readDoneMsg">تم تسجيل قراءتك ♡</p>
+            <p class="read-done hidden" id="readDoneAhmedMsg">تم تسجيل قراءتك ♡</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Poems -->
+      <section class="view" id="view-poems">
+        <div class="card">
+          <h2>كتابات أحمد</h2>
+          <p class="muted">كل كتابات أحمد — القديم والجديد — وكل واحدة بتاريخها.</p>
+          <div id="poemsList"><p class="muted center">جاري تحميل كتابات أحمد…</p></div>
+        </div>
+      </section>
+
+      <!-- Photos -->
+      <section class="view" id="view-photos">
+        <div class="card">
+          <h2>الصور</h2>
+          <p class="muted">صورنا الحلوة — أحمد ومهرة يقدروا يضيفوا صور من هنا.</p>
+          <div class="btn-row">
+            <label class="btn" id="photoAddLabel" for="photoInput" style="cursor:pointer">📷 إضافة صورة</label>
+            <input type="file" id="photoInput" accept="image/*" class="hidden" />
+          </div>
+          <p class="muted" id="photoStatus" style="font-size:13px"></p>
+          <div class="photo-grid" id="photosGrid"></div>
+          <div id="photosEmpty" class="empty hidden">لسه مفيش صور…<br/>ضيفي أول صورة من زرار «إضافة صورة».</div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="appFooter">صُنع بحب وهدوء — Mø7rtÿ ♡</footer>
+
+    <nav class="bottom-nav" aria-label="التنقل">
+      <button data-view="messages" class="active"><span class="ic">💌</span>الرسائل اليومية<span class="nav-dot hidden" id="dot-messages"></span></button>
+      <button data-view="poems"><span class="ic">🪶</span>كتابات أحمد<span class="nav-dot hidden" id="dot-poems"></span></button>
+      <button data-view="photos"><span class="ic">🖼️</span>الصور<span class="nav-dot hidden" id="dot-photos"></span></button>
+    </nav>
+  </div>
+
+  <!-- Photo viewer modal -->
+  <div class="modal-backdrop hidden" id="photoModal">
+    <div class="modal photo-viewer">
+      <img id="photoModalImg" alt="صورة" />
+      <p class="photo-caption" id="photoModalCaption" style="font-size:15px"></p>
+      <p class="muted center" id="photoModalMeta"></p>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn secondary" id="photoModalClose">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
