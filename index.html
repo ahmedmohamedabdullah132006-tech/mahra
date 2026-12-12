@@ -3,20 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1030" />
+  <meta name="theme-color" content="#1d0f1e" />
+  <script>
+    /* Pre-paint: apply the cached theme before first paint so there is no
+       flash of the default theme on load. Firestore is the source of
+       truth once it arrives (see src/themes.js). */
+    try { var __t = localStorage.getItem('mahra_theme'); if (__t && __t !== 'mahra') document.documentElement.setAttribute('data-theme', __t); } catch (e) {}
+  </script>
   <meta name="description" content="Mø7rtÿ — مهرة: رسائل يومية هادئة، كتابات، وصور. خلفية مجرّة هادئة ومريحة." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ahmedmohamedabdullah132006-tech.github.io/mahra/" />
+  <meta property="og:site_name" content="Mø7rtÿ — مهرة" />
+  <meta property="og:title" content="Mø7rtÿ — مهرة" />
+  <meta property="og:description" content="مكانك الهادي مستنيكي ♡" />
+  <meta property="og:image" content="https://ahmedmohamedabdullah132006-tech.github.io/mahra/icon.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mø7rtÿ — مهرة" />
+  <meta name="twitter:description" content="مكانك الهادي مستنيكي ♡" />
+  <meta name="twitter:image" content="https://ahmedmohamedabdullah132006-tech.github.io/mahra/icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.png" type="image/png" />
   <title>Mø7rtÿ — مهرة</title>
 </head>
 <body>
+  <!-- Ambient falling hearts — fixed layer behind ALL content, never covers text or taps -->
+  <div id="heartsRain" class="hearts-rain" aria-hidden="true"></div>
+
   <!-- Welcome screen — shown on every app load, before the main page -->
   <div id="welcomeOverlay" class="welcome-overlay">
+    <!-- Hearts over the welcome photo, behind the welcome text -->
+    <div id="welcomeHearts" class="hearts-rain" aria-hidden="true"></div>
     <div class="welcome-inner">
-      <div class="stars-row">✦ ♡ ✦</div>
       <h1 class="welcome-title">نورتي يا مهرتي</h1>
+      <p class="welcome-moon">اهلا يا اهل القمر</p>
       <p class="welcome-subtitle">مكانك الهادي مستنيكي ♡</p>
       <button class="btn welcome-enter" id="welcomeEnterBtn">ادخلي ♡</button>
+    </div>
+    <div class="welcome-dance" aria-hidden="true">
+      <span class="dance-note n1">♪</span>
+      <span class="dance-note n2">♫</span>
+      <img class="dance-couple" src="./dance-couple.png" alt="" />
+      <span class="dance-heart">♡</span>
     </div>
     <p class="welcome-credit" id="welcomeCredit">صُنع بحب وهدوء — Mø7rtÿ ♡</p>
   </div>
@@ -25,7 +52,7 @@
     <header>
       <div class="app-title" id="appTitle" title="Mø7rtÿ">
         <h1>Mø7rtÿ</h1>
-        <p class="subtitle">مهرة <span class="heart">♡</span></p>
+        <p class="subtitle">مهرتي <span class="heart">♡</span></p>
         <p class="tagline">مكان هادي… رسالة حلوة كل يوم</p>
       </div>
     </header>
@@ -34,6 +61,13 @@
       <span>✨</span>
       <span id="whatsNewLabel">فيه حاجة جديدة</span>
       <span class="close" id="whatsNewClose" title="إغلاق">✕</span>
+    </div>
+
+    <div id="updateBanner" class="update-banner hidden" role="button" tabindex="0">
+      <span>📲</span>
+      <span>في نسخة جديدة من التطبيق فيها الإشعارات — حدّثي التطبيق من هنا</span>
+      <a class="update-btn" id="updateBannerBtn" href="./app/Mahra-v2.0.0.apk" download>تحديث التطبيق</a>
+      <span class="close" id="updateBannerClose" title="إغلاق">✕</span>
     </div>
 
     <main>
@@ -78,15 +112,164 @@
           <div id="photosEmpty" class="empty hidden">لسه مفيش صور…<br/>ضيفي أول صورة من زرار «إضافة صورة».</div>
         </div>
       </section>
+      <!-- Themes -->
+      <section class="view" id="view-themes">
+        <div class="card">
+          <h2>الثيمات</h2>
+          <p class="muted">اختاري الثيم اللي يعجبك — بيتغير على طول، وعند أحمد كمان في نفس اللحظة، ولو هو غيّر ثيم هيتغير عندك. ♡</p>
+          <div class="theme-grid" id="themeGrid"></div>
+          <p class="theme-status" id="themeStatus"></p>
+        </div>
+      </section>
+      <section class="view" id="view-garden">
+        <div class="card garden-card">
+          <h2>حديقتنا 🌹</h2>
+          <div class="garden-rose" id="gardenRose">🌱</div>
+          <p class="garden-status" id="gardenStatus">الوردة مستنياكي تسقيها بدخولك ♡</p>
+          <p class="muted">الوردة بتكبر كل يوم تدخلي فيه التطبيق، ولو غبتي يوم هتدبل شوية لحد ما ترجعي.</p>
+        </div>
+        <div class="card named-rose-card">
+          <h2>وردة مهرة 🌹</h2>
+          <div class="named-rose" id="namedRose">🌱</div>
+          <p class="muted" id="namedRoseText">وردة متسمية باسمك، بتتفتح أكتر كل يوم تدخلي فيه ♡</p>
+        </div>
+        <div class="card moon-card">
+          <h2>قمر الليلة 🌙</h2>
+          <div class="moon-emoji" id="moonEmoji">🌙</div>
+          <p class="moon-name" id="moonName"></p>
+          <p class="muted" id="moonInfo"></p>
+          <p class="moon-dua" id="moonDua"></p>
+          <p class="moon-says hidden" id="moonSays"></p>
+        </div>
+        <div class="card">
+          <h2>برجك النهاردة 🔮</h2>
+          <div class="zodiac-grid" id="zodiacGrid"></div>
+          <p class="horoscope-text" id="horoscopeText"></p>
+          <p class="muted" id="horoscopeMeta" style="text-align:center"></p>
+        </div>
+        <div class="card mirror-card">
+          <h2>مراية الكلام الحلو 🪞</h2>
+          <button class="mirror" id="mirrorBtn" aria-label="مراية">🪞</button>
+          <p class="muted">دوسي على المراية وشوفي هتقولك ايه النهاردة ♡</p>
+          <p class="mirror-msg hidden" id="mirrorMsg"></p>
+        </div>
+        <div class="card">
+          <h2>بازل صورتك 🧩</h2>
+          <p class="muted">دوسي على قطعتين عشان تبدلي أماكنهم وركبي الصورة يا مهرتي ♡</p>
+          <div class="puzzle" id="puzzle"></div>
+          <p class="mirror-msg hidden" id="puzzleMsg"></p>
+          <div class="row" style="justify-content:center">
+            <button class="btn" id="puzzleShuffle">العب تاني 🔀</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>شجرة صورك 🌳</h2>
+          <p class="muted">كل ورقة في الشجرة دي صورة من صورك يا مهرتي ♡</p>
+          <div class="photo-tree" id="photoTree"></div>
+          <p class="muted" id="photoTreeCount" style="text-align:center"></p>
+        </div>
+        <div class="card">
+          <h2>نجمة بتتحرك معاكي ⭐</h2>
+          <p class="muted">حركي صباعك على السما دي والنجمة هتمشي وراكي وتسيب نور ♡</p>
+          <canvas id="touchStar" class="touch-star" width="640" height="360"></canvas>
+        </div>
+        <div class="card candle-card">
+          <h2>شمعة مهرة 🕯️</h2>
+          <div class="candle-wrap">
+            <div class="candle-glow"></div>
+            <div class="candle-flame"></div>
+            <div class="candle-wick"></div>
+            <div class="candle-body">مهرة</div>
+          </div>
+          <p class="muted">شمعة مولعة على طول باسمك، ونورها ما بيطفيش يا مهرتي ♡</p>
+        </div>
+        <div class="card">
+          <h2>لعبة ترتيب الكلمات 🧩</h2>
+          <p class="muted">رتبي الكلمات دي عشان تطلع جملة حلوة من أحمد ♡</p>
+          <div class="word-game-answer" id="wordGameAnswer"></div>
+          <div class="word-game-bank" id="wordGameBank"></div>
+          <p class="mirror-msg hidden" id="wordGameMsg"></p>
+          <div class="row" style="justify-content:center">
+            <button class="btn" id="wordGameNext">جملة تانية 🔀</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>عمر التطبيق 🎂</h2>
+          <p class="mirror-msg" id="appAgeText"></p>
+        </div>
+        <div class="card">
+          <h2>مزاجك النهاردة؟</h2>
+          <div class="mood-row" id="moodRow"></div>
+          <p class="muted" id="moodStatus"></p>
+        </div>
+        <div class="card">
+          <h2>زجاجة الرسائل 🍾</h2>
+          <p class="muted">دوسي على الزجاجة وتطلعلك رسالة من أحمد ♡</p>
+          <button class="bottle-btn" id="bottleBtn" aria-label="افتحي رسالة">🍾</button>
+          <p class="bottle-msg hidden" id="bottleMsg"></p>
+        </div>
+        <div class="card">
+          <h2>أمنية النجمة ⭐</h2>
+          <div class="wish-sky" id="wishSky"></div>
+          <p class="muted" id="wishCount"></p>
+          <textarea id="wishInput" rows="2" maxlength="300" placeholder="اكتبي أمنية الليلة..."></textarea>
+          <button class="btn" id="wishBtn">علّقي أمنيتك على نجمة ⭐</button>
+          <p class="muted" id="wishStatus"></p>
+        </div>
+        <div class="card">
+          <h2>صندوق الشكر 🤍</h2>
+          <p class="muted">اكتبي حاجة حلوة حصلت النهاردة، وهتفضل محفوظة هنا ترجعيلها وقت ما تحبي.</p>
+          <textarea id="gratitudeInput" rows="2" maxlength="300" placeholder="النهاردة أنا شاكرة عشان..."></textarea>
+          <button class="btn" id="gratitudeBtn">حطيها في الصندوق 🤍</button>
+          <div id="gratitudeList"></div>
+        </div>
+        <div class="card mahra-star-card">
+          <h2>نجمة مهرة ⭐</h2>
+          <div class="mahra-star" id="mahraStar">⭐</div>
+          <p class="muted" id="mahraStarText">نجمة متسمية باسمك في سما التطبيق، وبتلمع أكتر كل ما تدخلي ♡</p>
+        </div>
+        <div class="card">
+          <h2>سماء مهرة ⭐</h2>
+          <canvas id="nameStars" class="name-stars" width="640" height="360"></canvas>
+          <p class="muted" style="text-align:center">النجوم رسمت اسمك يا مهرة ♡</p>
+        </div>
+        <div class="card">
+          <h2>حديقة كلمات 🌸</h2>
+          <p class="muted">كل وردة هنا كلمة حلوة من أحمد... دوسي على وردة واقريها ♡</p>
+          <div class="word-garden" id="wordGarden"></div>
+          <p class="bottle-msg hidden" id="wordFlowerMsg"></p>
+          <p class="muted" id="wordGardenCount"></p>
+        </div>
+        <div class="card hidden" id="bouquetCard">
+          <h2>بوكيه من أحمد 💐</h2>
+          <div class="bouquet-big">💐</div>
+          <p id="bouquetMsg"></p>
+          <p class="muted" id="bouquetDate"></p>
+        </div>
+      </section>
     </main>
 
     <footer id="appFooter">صُنع بحب وهدوء — Mø7rtÿ ♡</footer>
 
     <nav class="bottom-nav" aria-label="التنقل">
-      <button data-view="messages" class="active"><span class="ic">💌</span>الرسائل اليومية<span class="nav-dot hidden" id="dot-messages"></span></button>
+      <button data-view="messages" class="active"><span class="ic">💌</span>الرسائل<span class="nav-dot hidden" id="dot-messages"></span></button>
       <button data-view="poems"><span class="ic">🪶</span>كتابات أحمد<span class="nav-dot hidden" id="dot-poems"></span></button>
+      <button data-view="garden" class="nav-center"><span class="ic nav-center-ic">🌹</span>حديقتنا</button>
       <button data-view="photos"><span class="ic">🖼️</span>الصور<span class="nav-dot hidden" id="dot-photos"></span></button>
+      <button data-view="themes"><span class="ic">🎨</span>الثيمات</button>
     </nav>
+  </div>
+
+
+  <!-- Bouquet surprise overlay — shown when Ahmed sends a new bouquet -->
+  <div id="bouquetOverlay" class="bouquet-overlay hidden">
+    <div class="bouquet-petals" id="bouquetPetals" aria-hidden="true"></div>
+    <div class="bouquet-inner">
+      <div class="bouquet-emoji">💐</div>
+      <h2>أحمد بعتلك بوكيه ورد</h2>
+      <p id="bouquetOverlayMsg"></p>
+      <button class="btn" id="bouquetCloseBtn">شكرًا يا أحمد ♡</button>
+    </div>
   </div>
 
   <!-- Photo viewer modal -->

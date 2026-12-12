@@ -3,11 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1030" />
+  <meta name="theme-color" content="#1d0f1e" />
+  <script>
+    /* Pre-paint: apply the cached theme (chosen in the main app) so the
+       admin page matches it. No admin logic lives here. */
+    try { var __t = localStorage.getItem('mahra_theme'); if (__t && __t !== 'mahra') document.documentElement.setAttribute('data-theme', __t); } catch (e) {}
+  </script>
   <meta name="description" content="Mø7rtÿ — صفحة إدارة أحمد: كتابات، رسالة اليوم، VIP، والصور." />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.png" type="image/png" />
-  <title>إدارة Mø7rtÿ — مهرة</title>
+  <title>إدارة Mø7rtÿ — مهرتي</title>
 </head>
 <body>
   <div id="app">
@@ -102,6 +107,52 @@
           <div id="readsList"></div>
           <div class="btn-row">
             <button class="btn small secondary" id="readsRefreshBtn">تحديث القائمة</button>
+          </div>
+        </div>
+
+        <div class="card admin-card">
+          <h2>بوكيه ورد لمهرة 💐</h2>
+          <p class="muted">ابعت لها بوكيه افتراضي — هيظهر لها في التطبيق أول ما تفتحه.</p>
+          <textarea id="bouquetInput" rows="2" maxlength="300" placeholder="كلمة مع البوكيه (اختياري)..."></textarea>
+          <div class="row">
+            <button class="btn" id="sendBouquetBtn">ابعت البوكيه 💐</button>
+          </div>
+          <p class="muted" id="bouquetStatus"></p>
+        </div>
+
+        <div class="card admin-card">
+          <h2>زجاجة الرسائل 🍾</h2>
+          <p class="muted">رسائلك اللي بتطلع لها عشوائي لما تدوس على الزجاجة في حديقتنا. ضيف رسائل كتير عشان متتكررش.</p>
+          <textarea id="bottleInput" rows="2" maxlength="300" placeholder="اكتب رسالة جديدة للزجاجة..."></textarea>
+          <div class="row">
+            <button class="btn" id="addBottleBtn">ضيف للزجاجة 🍾</button>
+          </div>
+          <p class="muted" id="bottleCount"></p>
+          <div id="bottleList"></div>
+        </div>
+
+        <div class="card admin-card">
+          <h2>حديقة كلمات 🌸</h2>
+          <p class="muted">كل كلمة حلوة تضيفها هنا هتبقى وردة ملونة في حديقة مهرة، تدوس عليها وتقراها.</p>
+          <textarea id="wordFlowerInput" rows="2" maxlength="300" placeholder="اكتب كلمة حلوة لمهرة..."></textarea>
+          <div class="row">
+            <button class="btn" id="addWordFlowerBtn">ازرع وردة 🌸</button>
+          </div>
+          <p class="muted" id="wordFlowerCount"></p>
+          <div id="wordFlowerList"></div>
+        </div>
+
+        <div class="card admin-card">
+          <h2>حديقتنا عند مهرة 🌹</h2>
+          <p class="muted" id="gardenAdminStatus">جاري التحميل…</p>
+          <h3>مزاجها</h3>
+          <div id="moodsList"><p class="muted">جاري التحميل…</p></div>
+          <h3>أمنيات النجوم ⭐</h3>
+          <div id="wishesList"><p class="muted">جاري التحميل…</p></div>
+          <h3>صندوق الشكر 🤍</h3>
+          <div id="gratitudeAdminList"><p class="muted">جاري التحميل…</p></div>
+          <div class="row">
+            <button class="btn small secondary" id="gardenRefreshBtn">تحديث</button>
           </div>
         </div>
 
