@@ -673,6 +673,70 @@ $('updateBannerClose').addEventListener('click', (e) => {
   $('updateBanner').classList.add('hidden');
 });
 
+// ---------- entry music ----------
+// Song clip (public/audio/entry.mp3) starts on the welcome-screen tap
+// (browsers block sound autoplay before a user gesture). Small floating
+// button toggles it; muting is remembered per device.
+let entryAudio = null;
+let entryMusicBtn = null;
+let entryMusicStarted = false;
+function updateMusicBtn() {
+  if (!entryMusicBtn) return;
+  const playing = entryAudio && !entryAudio.paused;
+  entryMusicBtn.textContent = playing ? '🔊' : '🔇';
+  entryMusicBtn.setAttribute('aria-label', playing ? 'كتم الأغنية' : 'تشغيل الأغنية');
+}
+function startEntryMusic() {
+  try {
+    if (!entryAudio) {
+      entryAudio = new Audio(import.meta.env.BASE_URL + 'audio/entry.mp3');
+      entryAudio.preload = 'auto';
+      entryAudio.addEventListener('play', updateMusicBtn);
+      entryAudio.addEventListener('pause', updateMusicBtn);
+      entryAudio.addEventListener('ended', updateMusicBtn);
+    }
+    if (!entryMusicBtn) {
+      entryMusicBtn = document.createElement('button');
+      entryMusicBtn.id = 'musicToggleBtn';
+      entryMusicBtn.type = 'button';
+      entryMusicBtn.addEventListener('click', () => {
+        entryMusicStarted = true;
+        if (!entryAudio) return;
+        if (entryAudio.paused) {
+          entryAudio.volume = 1;
+          entryAudio.play().catch(() => {});
+          try { localStorage.removeItem('mahra_music_muted'); } catch {}
+        } else {
+          entryAudio.pause();
+          try { localStorage.setItem('mahra_music_muted', '1'); } catch {}
+        }
+      });
+      document.body.appendChild(entryMusicBtn);
+    }
+    updateMusicBtn();
+    let muted = false;
+    try { muted = localStorage.getItem('mahra_music_muted') === '1'; } catch {}
+    if (!muted && entryAudio.paused) {
+      entryAudio.volume = 0;
+      entryAudio.play().then(() => {
+        entryMusicStarted = true;
+        const fade = setInterval(() => {
+          entryAudio.volume = Math.min(1, entryAudio.volume + 0.05);
+          if (entryAudio.volume >= 1) clearInterval(fade);
+        }, 80);
+      }).catch(() => {});
+    }
+  } catch { /* silent */ }
+}
+
+// Try to start the song as soon as the app opens. Browsers and the
+// Android WebView usually block sound before the first tap, so also
+// start it on the first tap anywhere on the screen.
+startEntryMusic();
+document.addEventListener('pointerdown', (e) => {
+  if (!entryMusicStarted && e.target !== entryMusicBtn) startEntryMusic();
+}, { passive: true });
+
 // ---------- welcome screen ----------
 // Full-screen overlay shown on every app load, before the main page.
 // The tap itself IS the registration — no visit is logged on app load:
