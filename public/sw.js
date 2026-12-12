@@ -1,6 +1,6 @@
 // Minimal service worker for Mø7rtÿ PWA — caches the app shell.
 // Content (messages/poems/photos) always comes live from Firestore.
-const CACHE = 'mahra-world-v2';
+const CACHE = 'mahra-world-v3';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './admin.html'])).catch(() => {}));
   self.skipWaiting();
