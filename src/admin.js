@@ -44,6 +44,9 @@ function showPanel() {
     loadVipVisits();
     loadMessageReads();
     loadSectionVisits();
+    loadGardenAdmin();
+    listenBottleAdmin();
+    listenWordFlowersAdmin();
   }
 }
 
@@ -84,13 +87,19 @@ async function doLogin() {
   const btn = $('loginBtn');
   btn.disabled = true;
   btn.textContent = 'جاري الدخول…';
+  // Safety net: Firebase should answer in seconds. If the request hangs
+  // (slow/flaky network in the WebView), stop waiting after 20s and say so
+  // instead of looking stuck forever on "جاري الدخول…".
+  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 20000));
   try {
-    await signInWithEmailAndPassword(auth, email, password);
+    await Promise.race([signInWithEmailAndPassword(auth, email, password), timeout]);
     try { localStorage.setItem('mahra_admin_device', '1'); } catch { /* storage unavailable */ }
     $('loginPassword').value = '';
     // onAuthStateChanged flips to the panel.
   } catch (e) {
-    err.textContent = loginErrorMessage(e);
+    err.textContent = e.message === 'timeout'
+      ? 'الطلب اتأخر أوي — النت بطيء أو الطلب ماوصلش. اقفل التطبيق وافتحه تاني وحاول تاني.'
+      : loginErrorMessage(e);
     err.classList.remove('hidden');
   } finally {
     btn.disabled = false;
@@ -362,9 +371,11 @@ async function loadMessageReads() {
 const SECTION_LABELS = {
   messages: '💌 الرسائل اليومية',
   poems: '🪶 كتابات أحمد',
+  garden: '🌹 حديقتنا',
   photos: '🖼️ الصور',
+  themes: '🎨 الثيمات',
 };
-const SECTION_ORDER = ['messages', 'poems', 'photos'];
+const SECTION_ORDER = ['messages', 'poems', 'garden', 'photos', 'themes'];
 let sectionVisitsUnsub = null;
 function renderSectionVisits(visits) {
   const list = $('sectionVisitsList');
@@ -501,3 +512,131 @@ function listenPhotos() {
     renderAdminPhotos();
   }
 }
+
+// ---------- bouquet, bottle, garden admin ----------
+async function sendBouquet() {
+  const btn = $('sendBouquetBtn');
+  const status = $('bouquetStatus');
+  btn.disabled = true;
+  try {
+    const message = $('bouquetInput').value.trim();
+    await setDoc(doc(db, 'bouquet', 'current'), { message, at: serverTimestamp() });
+    await markContentUpdated('bouquet', 'أحمد بعتلك بوكيه ورد 💐');
+    $('bouquetInput').value = '';
+    status.textContent = 'البوكيه اتبعت 💐 هيوصلها إشعار وهيظهر لها في التطبيق.';
+  } catch {
+    status.textContent = 'حصلت مشكلة والبوكيه متبعتش، حاول تاني.';
+  }
+  btn.disabled = false;
+}
+$('sendBouquetBtn').addEventListener('click', sendBouquet);
+
+function listenBottleAdmin() {
+  try {
+    onSnapshot(collection(db, 'bottle_messages'), (snap) => {
+      const items = [];
+      snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+      items.sort((a, b) => {
+        const tOf = (d) => (d.at && d.at.toMillis ? d.at.toMillis() : 0);
+        return tOf(b) - tOf(a);
+      });
+      $('bottleCount').textContent = items.length
+        ? `في الزجاجة ${items.length} رسالة.`
+        : 'الزجاجة فاضية — مهرة بتشوف رسائل تجريبية لحد ما تضيف رسائلك.';
+      const list = $('bottleList');
+      list.innerHTML = '';
+      items.forEach((it) => {
+        const div = document.createElement('div');
+        div.className = 'vip-item';
+        const del = document.createElement('button');
+        del.className = 'btn small danger';
+        del.textContent = 'حذف';
+        del.onclick = () => deleteDoc(doc(db, 'bottle_messages', it.id)).catch(() => {});
+        div.append(document.createTextNode(it.text + ' '), del);
+        list.appendChild(div);
+      });
+    }, () => {});
+  } catch { /* silent */ }
+}
+$('addBottleBtn').addEventListener('click', async () => {
+  const text = $('bottleInput').value.trim();
+  if (!text) return;
+  $('bottleInput').value = '';
+  try {
+    await addDoc(collection(db, 'bottle_messages'), { text, at: serverTimestamp() });
+  } catch { /* silent */ }
+});
+
+async function loadGardenList(collectionName, listId, render) {
+  const list = $(listId);
+  if (!list) return;
+  try {
+    const snap = await getDocs(query(collection(db, collectionName), orderBy('at', 'desc'), limit(30)));
+    const items = [];
+    snap.forEach((d) => { const v = d.data(); if (v.at && v.at.toDate) items.push(v); });
+    list.innerHTML = '';
+    if (!items.length) {
+      list.innerHTML = '<p class="muted">لسه مفيش حاجة.</p>';
+      return;
+    }
+    items.forEach((v) => {
+      const div = document.createElement('div');
+      div.className = 'vip-item';
+      div.textContent = render(v) + ' — ' + fmtCairo.format(v.at.toDate());
+      list.appendChild(div);
+    });
+  } catch {
+    list.innerHTML = '<p class="muted">لا توجد بيانات بعد أو لا توجد صلاحية للعرض.</p>';
+  }
+}
+function loadGardenAdmin() {
+  try {
+    onSnapshot(doc(db, 'garden', 'state'), (snap) => {
+      const el = $('gardenAdminStatus');
+      if (!el) return;
+      if (!snap.exists()) { el.textContent = 'الوردة لسه متسقتش ولا مرة.'; return; }
+      const d = snap.data();
+      el.textContent = `الوردة: ${d.streak || 1} يوم ورا بعض · اتسقت ${d.total || 0} يوم في المجمل · آخر مرة ${d.lastDay || '—'}`;
+    }, () => {});
+  } catch { /* silent */ }
+  loadGardenList('moods', 'moodsList', (v) => `${v.emoji || ''} ${v.label || v.mood || ''}`);
+  loadGardenList('wishes', 'wishesList', (v) => `⭐ ${v.text || ''}`);
+  loadGardenList('gratitude', 'gratitudeAdminList', (v) => `🤍 ${v.text || ''}`);
+}
+$('gardenRefreshBtn').addEventListener('click', loadGardenAdmin);
+
+function listenWordFlowersAdmin() {
+  try {
+    onSnapshot(collection(db, 'word_flowers'), (snap) => {
+      const items = [];
+      snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+      items.sort((a, b) => {
+        const tOf = (d) => (d.at && d.at.toMillis ? d.at.toMillis() : 0);
+        return tOf(b) - tOf(a);
+      });
+      $('wordFlowerCount').textContent = items.length
+        ? `مزروع ${items.length} وردة في حديقة مهرة.`
+        : 'لسه مفيش ورد مزروع.';
+      const list = $('wordFlowerList');
+      list.innerHTML = '';
+      items.forEach((it) => {
+        const div = document.createElement('div');
+        div.className = 'vip-item';
+        const del = document.createElement('button');
+        del.className = 'btn small danger';
+        del.textContent = 'حذف';
+        del.onclick = () => deleteDoc(doc(db, 'word_flowers', it.id)).catch(() => {});
+        div.append(document.createTextNode('🌸 ' + it.text + ' '), del);
+        list.appendChild(div);
+      });
+    }, () => {});
+  } catch { /* silent */ }
+}
+$('addWordFlowerBtn').addEventListener('click', async () => {
+  const text = $('wordFlowerInput').value.trim();
+  if (!text) return;
+  $('wordFlowerInput').value = '';
+  try {
+    await addDoc(collection(db, 'word_flowers'), { text, at: serverTimestamp() });
+  } catch { /* silent */ }
+});
