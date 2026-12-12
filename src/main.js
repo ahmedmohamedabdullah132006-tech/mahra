@@ -50,7 +50,7 @@ onAuthStateChanged(auth, (user) => {
 const navButtons = [...document.querySelectorAll('.bottom-nav button')];
 // The section currently on screen; 'messages' is the default view on load.
 let currentSection = 'messages';
-const SECTION_VIEWS = ['messages', 'poems', 'garden', 'photos', 'themes'];
+const SECTION_VIEWS = ['messages', 'garden', 'photos', 'themes'];
 function showView(name) {
   document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
   const el = $('view-' + name);
@@ -240,6 +240,7 @@ function poemDateText(p) {
 
 function renderPoems() {
   const list = $('poemsList');
+  if (!list) return;
   if (!poemsCache.length) {
     list.innerHTML = '<div class="empty">لسه مفيش كتابات…<br/>أول حاجة هيكتبها أحمد هتظهر هنا.</div>';
     return;
@@ -502,7 +503,7 @@ function logSectionVisit(section) {
 
 // ---------- what's new alerts ----------
 const LAST_SEEN_KEY = 'mahra_last_seen';
-const KIND_VIEW = { poem: 'poems', photo: 'photos', message: 'messages', bouquet: 'garden' };
+const KIND_VIEW = { photo: 'photos', message: 'messages', bouquet: 'garden' };
 let pendingUpdate = null; // { ms, kind, label }
 
 function markUpdateSeen() {
@@ -510,7 +511,7 @@ function markUpdateSeen() {
   try { localStorage.setItem(LAST_SEEN_KEY, String(pendingUpdate.ms)); } catch { /* ignore */ }
   pendingUpdate = null;
   $('whatsNewBanner').classList.add('hidden');
-  ['messages', 'poems', 'photos'].forEach((v) => {
+  ['messages', 'photos'].forEach((v) => {
     const dot = $('dot-' + v);
     if (dot) dot.classList.add('hidden');
   });
@@ -530,7 +531,7 @@ function checkUpdate(data) {
   $('whatsNewLabel').textContent = pendingUpdate.label;
   $('whatsNewBanner').classList.remove('hidden');
   const view = KIND_VIEW[pendingUpdate.kind] || 'messages';
-  ['messages', 'poems', 'photos'].forEach((v) => {
+  ['messages', 'photos'].forEach((v) => {
     const dot = $('dot-' + v);
     if (dot) dot.classList.toggle('hidden', v !== view);
   });
