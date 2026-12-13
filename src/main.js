@@ -1097,7 +1097,8 @@ function dailyPuzzleSrc() {
   const sorted = photosCache.filter((p) => photoSrc(p)).sort((a, b) => tOf(a) - tOf(b));
   if (!sorted.length) return './welcome-bg.jpg';
   const start = Date.parse('2026-12-08T00:00:00+02:00');
-  const day = Math.max(Math.floor((Date.now() - start) / 86400000), 0);
+  // changes daily at 12 noon Cairo, like the welcome photo (Ahmed, 2026-12-13)
+  const day = Math.max(Math.floor((Date.now() - start - 43200000) / 86400000), 0);
   return photoSrc(sorted[day % sorted.length]) || './welcome-bg.jpg';
 }
 function initPuzzle() {
@@ -1158,11 +1159,11 @@ function initPuzzle() {
   $('puzzleShuffle').onclick = shuffle;
   window.__puzzleRefresh = () => {
     const src = dailyPuzzleSrc();
-    const day = cairoDayKey();
+    const day = String(welcomeSlot()); // noon slot, matches dailyPuzzleSrc
     if (src !== puzzleSrc || day !== puzzleDay) { puzzleSrc = src; puzzleDay = day; shuffle(); }
   };
   puzzleSrc = dailyPuzzleSrc();
-  puzzleDay = cairoDayKey();
+  puzzleDay = String(welcomeSlot());
   shuffle();
 }
 
@@ -1761,6 +1762,7 @@ setInterval(() => {
   if (slot !== lastWelcomeSlot) {
     lastWelcomeSlot = slot;
     updateWelcomePhoto();
+    if (window.__puzzleRefresh) window.__puzzleRefresh(); // puzzle also changes at noon
   }
 }, 60000);
 
