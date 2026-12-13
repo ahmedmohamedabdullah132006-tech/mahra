@@ -1012,7 +1012,7 @@ const LUCKY_COLORS = ['وردي', 'أحمر', 'ذهبي', 'موف', 'أبيض', 
 function initHoroscope() {
   const grid = $('zodiacGrid');
   if (!grid) return;
-  let picked = -1; // Mahra's birthday unknown — she picks her sign
+  let picked = 5; // Mahra born Sep 10 — Virgo ♍ العذراء (Ahmed, 2026-12-13)
   try {
     const saved = localStorage.getItem('mahra_zodiac');
     if (saved !== null) picked = Number(saved);
@@ -1724,7 +1724,7 @@ function listenBouquet() {
 const WELCOME_ROTATE_FROM = '2026-12-08';
 function welcomeSlot() {
   const start = Date.parse(WELCOME_ROTATE_FROM + 'T00:00:00+02:00');
-  return Math.floor((Date.now() - start) / (12 * 60 * 60 * 1000));
+  return Math.floor((Date.now() - start) / 86400000);
 }
 function updateWelcomePhoto() {
   if (!welcomeOverlay || !photosCache.length) return;
