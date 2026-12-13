@@ -90,7 +90,7 @@ async function doLogin() {
   // Safety net: Firebase should answer in seconds. If the request hangs
   // (slow/flaky network in the WebView), stop waiting after 20s and say so
   // instead of looking stuck forever on "جاري الدخول…".
-  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 20000));
+  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 12000));
   try {
     await Promise.race([signInWithEmailAndPassword(auth, email, password), timeout]);
     try { localStorage.setItem('mahra_admin_device', '1'); } catch { /* storage unavailable */ }
@@ -640,3 +640,6 @@ $('addWordFlowerBtn').addEventListener('click', async () => {
     await addDoc(collection(db, 'word_flowers'), { text, at: serverTimestamp() });
   } catch { /* silent */ }
 });
+
+// Warm up the Auth connection so sign-in is faster when Ahmed taps دخول.
+try { fetch('https://identitytoolkit.googleapis.com/', { mode: 'no-cors' }).catch(() => {}); } catch { /* ignore */ }
