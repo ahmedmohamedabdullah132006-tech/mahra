@@ -6,7 +6,7 @@ import { getAuth } from 'firebase/auth';
 import { getStorage } from 'firebase/storage';
 
 const firebaseConfig = {
-  "apiKey": "AIzaSyA4W4S89fuWGob6lWJbroCJ45Q0_ri-g1I",
+"apiKey": "AIzaSyAHfCUDLI5oewtNA74IYSinQIUDwge7zgU",
   "authDomain": "mahra-10957.firebaseapp.com",
   "projectId": "mahra-10957",
   "storageBucket": "mahra-10957.firebasestorage.app",
