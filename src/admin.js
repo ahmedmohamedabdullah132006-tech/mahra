@@ -375,13 +375,13 @@ const SECTION_LABELS = {
   photos: '🖼️ الصور',
   themes: '🎨 الثيمات',
 };
-const SECTION_ORDER = ['messages', 'poems', 'garden', 'photos', 'themes'];
+const SECTION_ORDER = ['messages', 'garden', 'photos', 'themes'];
 let sectionVisitsUnsub = null;
 function renderSectionVisits(visits) {
   const list = $('sectionVisitsList');
   if (!list) return;
   list.innerHTML = '';
-  const bySection = { messages: [], poems: [], photos: [] };
+  const bySection = { messages: [], garden: [], photos: [], themes: [] };
   visits.forEach((v) => {
     if (SECTION_ORDER.includes(v.section)) bySection[v.section].push(v);
   });
@@ -420,7 +420,7 @@ function loadSectionVisits() {
   if (sectionVisitsUnsub) { sectionVisitsUnsub(); sectionVisitsUnsub = null; }
   try {
     sectionVisitsUnsub = onSnapshot(
-      query(collection(db, 'section_visits'), orderBy('at', 'desc'), limit(50)),
+      query(collection(db, 'section_visits'), orderBy('at', 'desc'), limit(2000)),
       (snap) => {
         const visits = [];
         snap.forEach((d) => {
