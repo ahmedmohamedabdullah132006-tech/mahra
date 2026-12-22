@@ -29,6 +29,22 @@
     <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   </head>
 <body>
+  <!-- TEMP LOCK (2026-12-22): Ahmed asked to close Mø7rtÿ for Mahra until he says to reopen it. To reopen: set __APP_LOCKED__ to false below (single flag) and redeploy. admin.html is separate and NOT affected. Nothing inside deleted. -->
+  <div id="appLockOverlay" role="dialog" aria-label="التطبيق مقفول مؤقتًا" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:24px;text-align:center;background:linear-gradient(180deg,rgba(20,8,22,0.90) 0%,rgba(20,8,22,0.82) 55%,rgba(20,8,22,0.94) 100%),url(./welcome-bg.jpg) center 30%/cover no-repeat #1d0f1e">
+    <div style="max-width:420px">
+      <div style="font-size:56px;line-height:1.2" aria-hidden="true">🐎</div>
+      <h1 style="font-size:32px;line-height:1.5;margin:14px 0 8px;color:#ffd7ec;text-shadow:0 2px 12px rgba(0,0,0,0.85)">التطبيق مقفول مؤقتًا ♡</h1>
+      <p style="font-size:24px;font-weight:700;line-height:1.6;margin:6px 0;color:#ffffff;text-shadow:0 2px 12px rgba(0,0,0,0.9)">شكرا لحسن ثقتكم</p>
+      <p style="font-size:17px;line-height:1.8;margin:0;color:#f3c6dd;text-shadow:0 1px 8px rgba(0,0,0,0.85)">هنرجع قريب يا مهرتي</p>
+    </div>
+  </div>
+  <script>
+    window.__APP_LOCKED__ = true; /* <-- single flag: false = reopen */
+    if (window.__APP_LOCKED__) {
+      document.getElementById('appLockOverlay').style.display = 'flex';
+      document.documentElement.style.overflow = 'hidden';
+    }
+  </script>
   <!-- Ambient falling hearts — fixed layer behind ALL content, never covers text or taps -->
   <div id="heartsRain" class="hearts-rain" aria-hidden="true"></div>
 
